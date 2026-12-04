@@ -1,7 +1,6 @@
 import { Metadata } from 'next'
 import { Analytics } from '@vercel/analytics/react'
 import 'tailwindcss/tailwind.css'
-import Head from 'next/head'
 
 export const metadata: Metadata = {
   title: 'ridhom.dev — Ridho Maulana Akbar',
@@ -10,9 +9,9 @@ export const metadata: Metadata = {
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <Head>
+      <head>
         <link href="https://fonts.cdnfonts.com/css/satoshi" rel="stylesheet" />
-      </Head>
+      </head>
       <Analytics />
       <body>{children}</body>
     </html>
