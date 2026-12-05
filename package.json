@@ -31,6 +31,7 @@
     "wrangler": "^4.171.0"
   },
   "type": "module",
+  "packageManager": "yarn@1.22.22",
   "engines": {
     "node": ">=22.12.0"
   }
