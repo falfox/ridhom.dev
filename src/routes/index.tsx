@@ -183,7 +183,7 @@ function Page() {
           >
             <img
               src="/d2-leveling.png"
-              alt="Mazender Project Preview"
+              alt="Destiny 2 Leveling Tool Project Preview"
               className="object-cover w-full duration-150 border border-gray-800 lg:scale-105 rounded-xl group-hover:scale-100"
             />
 
