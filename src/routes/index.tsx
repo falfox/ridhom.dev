@@ -5,6 +5,7 @@ import {
   NowPlayingCardPlaceholder,
 } from '@/components/now-playing'
 import Slider from '@/components/slider'
+import { WorkoutLog } from '@/components/workout-log'
 import { fetchNowPlaying } from '@/server/now-playing'
 import { Await, createFileRoute } from '@tanstack/react-router'
 import clsx from 'clsx'
@@ -251,7 +252,7 @@ function Page() {
       </section>
 
       <section className="min-h-screen">
-        <div className="w-full max-w-4xl px-4 py-8 mx-auto">
+        <div className="w-full max-w-4xl px-4 pt-8 pb-40 mx-auto sm:pb-56">
           <h2 className="pb-8 text-2xl font-semibold">My World</h2>
 
           <div className="grid grid-cols-6 gap-4 sm:gap-8">
@@ -361,6 +362,8 @@ function Page() {
 
               <Slider />
             </div>
+
+            <WorkoutLog />
           </div>
         </div>
       </section>
