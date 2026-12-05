@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ridhom-dev",
+  "main": "@tanstack/react-start/server-entry",
+  "compatibility_date": "2026-09-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "kv_namespaces": [{ "binding": "SPOTIFY", "id": "b3d4084a976849e480401467b3e14ee7" }],
+  "routes": [{ "pattern": "ridhom.dev", "custom_domain": true }],
+  // Keeps the workers.dev address available alongside the custom domain
+  "workers_dev": true,
+  "observability": { "enabled": true }
+}

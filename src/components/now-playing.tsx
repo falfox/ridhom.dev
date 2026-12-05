@@ -1,16 +1,14 @@
-import { GET, NowPlaying } from '@/app/api/now-playing/route'
+import type { NowPlaying } from '@/server/spotify.server'
 import { formatDistanceToNowStrict } from 'date-fns'
 import { Icons } from './icons'
 import NowPlayingIcon from './now-playing-icon'
 
-export async function NowPlayingCard() {
-  const response = await GET()
-
-  if (!response.ok) {
+export function NowPlayingCard({ data }: { data: NowPlaying | null }) {
+  if (!data) {
     return (
       <div className="border rounded-lg border-white/10 bg-[#1A1A1A]/20 hover:bg-[#1A1A1A]/60 divide-y divide-white/10">
         <div className="flex items-center px-4 py-2 space-x-2 text-sm h-9">
-          <span className="w-full truncate">Error</span>
+          <span className="w-full truncate">Spotify</span>
           <a
             href="https://open.spotify.com/user/edoin21?si=a044ac47d3e44c15"
             target="_blank"
@@ -23,15 +21,13 @@ export async function NowPlayingCard() {
         <div className="flex items-center justify-center h-16 px-4 py-2 space-x-2">
           <div className="w-10 h-10 bg-gray-700 rounded-md shrink-0" />
           <div className="relative w-full">
-            <div className="text-white truncate">Failed to Fetch</div>
-            <div className="text-sm text-gray-400">Unknown Reasons</div>
+            <div className="text-white truncate">Not playing</div>
+            <div className="text-sm text-gray-400">Nothing to show right now</div>
           </div>
         </div>
       </div>
     )
   }
-
-  const data = (await response.json()) as NowPlaying
 
   return (
     <div className="border rounded-lg border-white/10 bg-[#1A1A1A]/20 hover:bg-[#1A1A1A]/60 divide-y divide-white/10">
@@ -51,7 +47,11 @@ export async function NowPlayingCard() {
           </>
         ) : (
           <>
-            <span className="w-full text-gray-400 truncate">
+            <span
+              className="w-full text-gray-400 truncate"
+              // The relative time can tick over between server and browser
+              suppressHydrationWarning
+            >
               Played{' '}
               {formatDistanceToNowStrict(new Date(data.timestamp), {
                 addSuffix: true,

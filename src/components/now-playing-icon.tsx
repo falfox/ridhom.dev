@@ -1,5 +1,3 @@
-'use client'
-
 import React from 'react'
 import { motion } from 'framer-motion'
 
@@ -20,7 +18,6 @@ export default function NowPlayingIcon() {
           transition={{
             duration: 0.6,
             delay: [0.5, 0.4, 0, 0.8][index],
-            yoyo: Infinity,
             repeatType: 'reverse',
             repeat: Infinity,
           }}

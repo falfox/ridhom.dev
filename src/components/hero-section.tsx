@@ -1,4 +1,3 @@
-'use client'
 import { AnnounceLink } from '@/components/announce-button'
 import { motion } from 'framer-motion'
 import { useEffect, useRef, useState } from 'react'

@@ -1,8 +1,6 @@
-module.exports = {
+export default {
   content: [
-    './pages/**/*.tsx',
-    './app/**/*.tsx',
-    './components/**/*.tsx'
+    './src/**/*.tsx',
   ],
   theme: {
     fontFamily: {

@@ -1,14 +1,20 @@
+import { HeroSection } from '@/components/hero-section'
 import { Icons } from '@/components/icons'
 import {
   NowPlayingCard,
   NowPlayingCardPlaceholder,
 } from '@/components/now-playing'
 import Slider from '@/components/slider'
+import { fetchNowPlaying } from '@/server/now-playing'
+import { Await, createFileRoute } from '@tanstack/react-router'
 import clsx from 'clsx'
 import { Suspense } from 'react'
-import { HeroSection } from './hero-section'
 
-export const revalidate = 30
+export const Route = createFileRoute('/')({
+  // Not awaited, so the page streams without waiting for Spotify
+  loader: () => ({ nowPlaying: fetchNowPlaying() }),
+  component: Page,
+})
 
 const techStack = [
   {
@@ -45,7 +51,32 @@ const techStack = [
   },
 ]
 
-export default function Page() {
+const otherProjects = [
+  {
+    name: '99Masjid',
+    description: 'Mosque management platform with TV displays, prayer times and event agendas',
+    href: 'https://99masj.id',
+  },
+  {
+    name: 'Mastermind Event',
+    description: 'Website for MastermindEO, a community of event organizers',
+    href: 'https://mastermindevent.id',
+  },
+  {
+    name: 'BTTV Emotes for WhatsApp',
+    description: 'Android app that turns BetterTTV emotes into WhatsApp stickers',
+    href: 'https://play.google.com/store/apps/details?id=dev.ridhom.bttv_stickers',
+  },
+  {
+    name: 'EZ Board',
+    description: 'Android keyboard for sending BTTV, 7TV and FFZ emotes in any chat app',
+    href: 'https://play.google.com/store/apps/details?id=dev.ridhom.ezboard',
+  },
+]
+
+function Page() {
+  const { nowPlaying } = Route.useLoaderData()
+
   return (
     <div className="antialiased text-white bg-[#0E0F11]">
       <HeroSection />
@@ -170,6 +201,28 @@ export default function Page() {
             </div>
           </a>
         </article>
+
+        <div className="pt-16">
+          <h3 className="pb-4 text-xl font-semibold">Other Projects</h3>
+          <ul className="border-y divide-y border-white/10 divide-white/10">
+            {otherProjects.map(({ name, description, href }) => (
+              <li key={name}>
+                <a
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="block py-5 group sm:flex sm:items-baseline sm:gap-8"
+                >
+                  <div className="text-lg font-medium shrink-0 sm:w-72">
+                    {name}
+                    <LinkExternalIcon />
+                  </div>
+                  <div className="text-gray-400">{description}</div>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
       </section>
 
       <section className="py-64">
@@ -301,7 +354,9 @@ export default function Page() {
             </a>
             <div className="flex flex-col col-span-6 gap-4 sm:gap-8 sm:col-span-2">
               <Suspense fallback={<NowPlayingCardPlaceholder />}>
-                <NowPlayingCard />
+                <Await promise={nowPlaying}>
+                  {(data) => <NowPlayingCard data={data} />}
+                </Await>
               </Suspense>
 
               <Slider />

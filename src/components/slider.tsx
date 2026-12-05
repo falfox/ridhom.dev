@@ -1,13 +1,11 @@
-'use client'
-
 import React, { useEffect, useRef, useState } from 'react'
 import { animate, motion, useMotionValue } from 'framer-motion'
 
 const images = [
-  'cats/cimenk.png',
-  'cats/mamba_and_scoopy.png',
-  'cats/regal.png',
-  'cats/dino.jpg',
+  '/cats/cimenk.png',
+  '/cats/mamba_and_scoopy.png',
+  '/cats/regal.png',
+  '/cats/dino.jpg',
 ]
 
 const Slider = () => {
