@@ -51,7 +51,7 @@ export function HeroSection() {
       <div className="absolute inset-0 flex flex-col justify-center w-full h-screen overflow-hidden text-white">
         <div className="w-full max-w-4xl mx-auto space-y-6 text-center">
           <AnnounceLink href="https://www.linkedin.com/in/ridhoomm/">
-            Open to work
+            Let's connect
             <svg
               xmlns="http://www.w3.org/2000/svg"
               viewBox="0 0 24 24"
