@@ -6,14 +6,19 @@ import {
 } from '@/components/now-playing'
 import Slider from '@/components/slider'
 import { WorkoutLog } from '@/components/workout-log'
+import { fetchLifting } from '@/server/lifting'
 import { fetchNowPlaying } from '@/server/now-playing'
 import { Await, createFileRoute } from '@tanstack/react-router'
 import clsx from 'clsx'
 import { Suspense } from 'react'
 
 export const Route = createFileRoute('/')({
-  // Not awaited, so the page streams without waiting for Spotify
-  loader: () => ({ nowPlaying: fetchNowPlaying() }),
+  // Spotify is not awaited, so the page streams without waiting for it; the
+  // calendar is a cheap KV read and is needed for the server render
+  loader: async () => ({
+    nowPlaying: fetchNowPlaying(),
+    lifting: await fetchLifting(),
+  }),
   component: Page,
 })
 
@@ -76,7 +81,7 @@ const otherProjects = [
 ]
 
 function Page() {
-  const { nowPlaying } = Route.useLoaderData()
+  const { nowPlaying, lifting } = Route.useLoaderData()
 
   return (
     <div className="antialiased text-white bg-[#0E0F11]">
@@ -363,7 +368,7 @@ function Page() {
               <Slider />
             </div>
 
-            <WorkoutLog />
+            <WorkoutLog lifting={lifting} />
           </div>
         </div>
       </section>

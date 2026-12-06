@@ -1,8 +1,6 @@
-import lifting from '@/data/lifting.json'
+import type { Lifting } from '@/lib/lifting'
 import clsx from 'clsx'
-import { useEffect, useRef, useState } from 'react'
-
-type Day = { date: string; focus?: string; sets?: number }
+import { useEffect, useMemo, useRef, useState } from 'react'
 
 const DAY = 864e5
 const parse = (date: string) => new Date(`${date}T00:00:00Z`)
@@ -12,61 +10,70 @@ const format = (date: Date, options: Intl.DateTimeFormatOptions) =>
 const monday = (date: Date) =>
   date.getTime() - ((date.getUTCDay() + 6) % 7) * DAY
 
-// Everything is derived from the snapshot, so server and client render the same
-const days = new Map<string, Day>(lifting.days.map((day) => [day.date, day]))
-const first = parse(lifting.days[0].date)
-const synced = parse(lifting.syncedAt)
-const start = monday(first)
-const weekCount = Math.round((monday(synced) - start) / DAY / 7) + 1
+// Everything is derived from the data it is given, so the server and the client
+// render the same calendar
+function buildLog(lifting: Lifting) {
+  const days = new Map<string, Lifting['days'][number]>(lifting.days.map((day) => [day.date, day]))
+  const first = parse(lifting.days[0].date)
+  const synced = parse(lifting.syncedAt)
+  const start = monday(first)
+  const weekCount = Math.round((monday(synced) - start) / DAY / 7) + 1
 
-const weeks = Array.from({ length: weekCount }, (_, week) =>
-  Array.from({ length: 7 }, (_, weekday) => {
-    const time = start + (week * 7 + weekday) * DAY
-    return {
-      date: iso(time),
-      tracked: time >= first.getTime() && time <= synced.getTime(),
-    }
-  })
-)
-
-const monthLabels = weeks.reduce<{ week: number; text: string }[]>(
-  (labels, week, index) => {
-    const end = parse(week[6].date)
-    const startsMonth = end.getUTCDate() <= 7
-    if (!startsMonth && index !== 0) return labels
-    const date = startsMonth ? end : parse(week[0].date)
-    const withYear = index === 0 || date.getUTCMonth() === 0
-    const previous = labels.at(-1)
-    // Skip labels that would overlap the previous one or spill past the end
-    const room = previous?.week === 0 ? 3 : 2
-    if (previous && index - previous.week < room) return labels
-    if (index >= weekCount - 1) return labels
-    const text = format(date, {
-      month: 'short',
-      ...(withYear && { year: 'numeric' }),
+  const weeks = Array.from({ length: weekCount }, (_, week) =>
+    Array.from({ length: 7 }, (_, weekday) => {
+      const time = start + (week * 7 + weekday) * DAY
+      return {
+        date: iso(time),
+        tracked: time >= first.getTime() && time <= synced.getTime(),
+      }
     })
-    return [...labels, { week: index, text }]
-  },
-  []
-)
+  )
 
-function describe(date: string) {
-  const day = days.get(date)
-  const parsed = parse(date)
-  const when = format(parsed, {
-    weekday: 'short',
-    month: 'short',
-    day: 'numeric',
-    ...(parsed.getUTCFullYear() !== synced.getUTCFullYear() && {
-      year: 'numeric',
-    }),
-  })
-  if (!day) return `${when} · rest`
-  if (!day.focus) return `${when} · gym`
-  return `${when} · ${day.focus} · ${day.sets} sets`
+  const monthLabels = weeks.reduce<{ week: number; text: string }[]>(
+    (labels, week, index) => {
+      const end = parse(week[6].date)
+      const startsMonth = end.getUTCDate() <= 7
+      if (!startsMonth && index !== 0) return labels
+      const date = startsMonth ? end : parse(week[0].date)
+      const withYear = index === 0 || date.getUTCMonth() === 0
+      const previous = labels.at(-1)
+      // Skip labels that would overlap the previous one or spill past the end
+      const room = previous?.week === 0 ? 3 : 2
+      if (previous && index - previous.week < room) return labels
+      if (index >= weekCount - 1) return labels
+      const text = format(date, {
+        month: 'short',
+        ...(withYear && { year: 'numeric' }),
+      })
+      return [...labels, { week: index, text }]
+    },
+    []
+  )
+
+  function describe(date: string) {
+    const day = days.get(date)
+    const parsed = parse(date)
+    const when = format(parsed, {
+      weekday: 'short',
+      month: 'short',
+      day: 'numeric',
+      ...(parsed.getUTCFullYear() !== synced.getUTCFullYear() && {
+        year: 'numeric',
+      }),
+    })
+    if (!day) return `${when} · rest`
+    if (!day.focus) return `${when} · gym`
+    return `${when} · ${day.focus} · ${day.sets} sets`
+  }
+
+  return { days, first, synced, weeks, monthLabels, describe }
 }
 
-export function WorkoutLog() {
+export function WorkoutLog({ lifting }: { lifting: Lifting }) {
+  const { days, first, synced, weeks, monthLabels, describe } = useMemo(
+    () => buildLog(lifting),
+    [lifting]
+  )
   const plot = useRef<HTMLDivElement>(null)
   const drag = useRef<{ x: number; left: number; moved: boolean }>(null)
   const [selected, setSelected] = useState<string | null>(null)
